@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ t["app_title"] }}</title>
+    <style>
+        body {
+            background-color: #141a29;
+            color: white;
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body.rtl { direction: rtl; }
+        body.ltr { direction: ltr; }
+
+        .container {
+            max-width: 900px;
+            background-color: #1e2538;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 14px;
+        }
+
+        .top-row {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .top-middle {
+            text-align: center;
+        }
+
+        details.lang-dropdown,
+        details.menu-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        details summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background-color: #252d42;
+            border: 1px solid #3b4563;
+            font-size: 12px;
+            display: inline-block;
+        }
+
+        details[open] summary {
+            background-color: #333c5a;
+        }
+
+        .lang-options, .menu-options {
+            position: absolute;
+            top: 110%;
+            right: 0;
+            min-width: 200px;
+            background-color: #252d42;
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+            z-index: 10;
+        }
+
+        .lang-options a,
+        .menu-options a {
+            display: block;
+            padding: 6px 8px;
+            border-radius: 6px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .lang-options a:hover,
+        .menu-options a:hover {
+            background-color: #333c5a;
+        }
+
+        a {
+            color: #7fb2ff;
+            text-decoration: none;
+        }
+
+        .box {
+            background-color: #252d42;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .form-wrapper {
+            max-width: 260px;
+            margin: auto;
+        }
+
+        label {
+            font-size: 14px;
+            margin-top: 10px;
+            display: block;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border-radius: 8px;
+            background-color: #151a27;
+            border: none;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 9px;
+            margin-top: 10px;
+            background-color: #3f7cff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #2c6cff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        th, td {
+            border-bottom: 1px solid #3b4563;
+            padding: 7px;
+            text-align: center;
+        }
+
+        .message {
+            background-color: #31405c;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+            min-height: 20px;
+            font-size: 13px;
+            max-width: 260px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .inline-form {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .small-input {
+            width: 70px;
+            padding: 5px;
+            font-size: 13px;
+        }
+
+        .small-button {
+            width: auto;
+            padding: 5px 10px;
+            font-size: 13px;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body class="{% if t['dir'] == 'rtl' %}rtl{% else %}ltr{% endif %}">
+
+<div class="container">
+
+    <div class="top-row">
+        <div>
+            <details class="lang-dropdown">
+                <summary>
+                    {{ current_lang.flag }} {{ current_lang.native }} ({{ current_lang.english }})
+                </summary>
+                <div class="lang-options">
+                    {% for lg in languages %}
+                        <a href="{{ url_for('set_lang', code=lg.code) }}">
+                            {{ lg.flag }} {{ lg.native }} ({{ lg.english }})
+                        </a>
+                    {% endfor %}
+                </div>
+            </details>
+        </div>
+
+        <div class="top-middle">
+            {{ t["greeting"].format(username=username) }}
+        </div>
+
+        <div>
+            <details class="menu-dropdown">
+                <summary>☰</summary>
+                <div class="menu-options">
+                    <a href="{{ url_for('home') }}">{{ t["menu_home"] }}</a>
+                    <a href="{{ url_for('tickets') }}">{{ t["menu_tickets"] }}</a>
+                    <a href="{{ url_for('account') }}">{{ t["menu_account"] }}</a>
+                    <a href="{{ url_for('contact') }}">{{ t["menu_contact"] }}</a>
+                    {% if username == "matkaster" %}
+                        <a href="{{ url_for('admin_tickets') }}">{{ t["menu_admin_tickets"] }}</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}">{{ t["logout"] }}</a>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>{{ t["add_item_title"] }}</h2>
+
+        <div class="form-wrapper">
+            <form method="post" action="{{ url_for('add_item') }}">
+                <label>{{ t["item_name_label"] }}</label>
+                <input type="text" name="name" placeholder="bread, milk, سیب">
+
+                <label>{{ t["amount_label"] }}</label>
+                <input type="number" name="amount" placeholder="2">
+
+                <button type="submit">{{ t["add_button"] }}</button>
+            </form>
+        </div>
+
+        <div class="message">
+            {% if message %}
+                {{ message }}
+            {% else %}
+                {{ t["status_default"] }}
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>{{ t["list_title"] }}</h2>
+
+        {% if shopping_list %}
+        <table>
+            <tr>
+                <th>{{ t["th_item"] }}</th>
+                <th>{{ t["th_amount"] }}</th>
+                <th>{{ t["th_purchase"] }}</th>
+            </tr>
+            {% for row in shopping_list %}
+            <tr>
+                <td>{{ row["item"] }}</td>
+                <td>{{ row["amount"] }}</td>
+                <td>
+                    <form method="post" action="{{ url_for('purchase_item') }}" class="inline-form">
+                        <input type="hidden" name="item_name" value="{{ row['item'] }}">
+                        <input type="number" name="amount" class="small-input"
+                               min="1" max="{{ row['amount'] }}"
+                               placeholder="{{ t['amount_label'] }}">
+                        <button type="submit" class="small-button">{{ t["purchase_button"] }}</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p>{{ t["empty_list"] }}</p>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>

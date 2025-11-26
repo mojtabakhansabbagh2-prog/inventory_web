@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ t["register_title"] }}</title>
+    <style>
+        body {
+            background-color: #141a29;
+            font-family: sans-serif;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+        body.rtl { direction: rtl; }
+        body.ltr { direction: ltr; }
+
+        .container {
+            max-width: 420px;
+            margin: 60px auto;
+            background-color: #1e2538;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .lang-bar {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 10px;
+        }
+
+        details.lang-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        details summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background-color: #252d42;
+            border: 1px solid #3b4563;
+            font-size: 12px;
+            display: inline-block;
+        }
+
+        details[open] summary {
+            background-color: #333c5a;
+        }
+
+        .lang-options {
+            position: absolute;
+            top: 110%;
+            right: 0;
+            min-width: 200px;
+            background-color: #252d42;
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+            z-index: 10;
+        }
+
+        .lang-options a {
+            display: block;
+            padding: 6px 8px;
+            border-radius: 6px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .lang-options a:hover {
+            background-color: #333c5a;
+        }
+
+        .box-title {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        label {
+            font-size: 14px;
+            margin-top: 10px;
+            display: block;
+        }
+
+        input, button {
+            width: 100%;
+            margin-top: 8px;
+            padding: 8px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        input {
+            background-color: #151a27;
+            color: #fff;
+        }
+
+        button {
+            background-color: #3f7cff;
+            cursor: pointer;
+        }
+
+        a {
+            color: #7fb2ff;
+            text-decoration: none;
+        }
+
+        .error {
+            margin-top: 10px;
+            color: #ff8080;
+            font-size: 13px;
+        }
+
+        .small-text {
+            margin-top: 10px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body class="{% if t['dir'] == 'rtl' %}rtl{% else %}ltr{% endif %}">
+
+<div class="container">
+
+    <div class="lang-bar">
+        <details class="lang-dropdown">
+            <summary>
+                {{ current_lang.flag }} {{ current_lang.native }} ({{ current_lang.english }})
+            </summary>
+            <div class="lang-options">
+                {% for lg in languages %}
+                    <a href="{{ url_for('set_lang', code=lg.code) }}">
+                        {{ lg.flag }} {{ lg.native }} ({{ lg.english }})
+                    </a>
+                {% endfor %}
+            </div>
+        </details>
+    </div>
+
+    <div class="box-title">
+        <h2>{{ t["register_header"] }}</h2>
+    </div>
+
+    <form method="post">
+        <label>{{ t["username_label"] }}</label>
+        <input type="text" name="username">
+
+        <label>{{ t["password_label"] }}</label>
+        <input type="password" name="password">
+
+        <label>{{ t["confirm_password_label"] }}</label>
+        <input type="password" name="confirm">
+
+        <button type="submit">{{ t["register_button"] }}</button>
+    </form>
+
+    <div class="small-text">
+        {{ t["have_account"] }}
+        <a href="{{ url_for('login') }}">{{ t["login_here"] }}</a>
+    </div>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

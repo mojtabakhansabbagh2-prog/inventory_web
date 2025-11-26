@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ t.dir }}">
+<head>
+    <meta charset="utf-8">
+    <title>{{ t.app_title }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin: 0;
+            background: #0f172a;
+            color: #e5e7eb;
+        }
+
+        header {
+            background: #111827;
+            border-bottom: 1px solid #1f2937;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        nav a {
+            color: #e5e7eb;
+            text-decoration: none;
+            margin: 0 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        .lang-switcher {
+            display: flex;
+            gap: 0.25rem;
+            flex-wrap: wrap;
+        }
+
+        .lang-switcher a, .lang-switcher span {
+            font-size: 0.8rem;
+            padding: 0.1rem 0.25rem;
+            border-radius: 999px;
+        }
+
+        .lang-active {
+            background: #1d4ed8;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 1.5rem auto;
+            padding: 1rem;
+            background: #020617;
+            border-radius: 12px;
+            border: 1px solid #1f2937;
+        }
+
+        h1, h2, h3 {
+            margin-top: 0;
+        }
+
+        .status {
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .status-info {
+            background: rgba(37, 99, 235, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.8);
+        }
+
+        .status-error {
+            background: rgba(220, 38, 38, 0.15);
+            border: 1px solid rgba(248, 113, 113, 0.9);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.5rem 0 1rem;
+        }
+
+        th, td {
+            border: 1px solid #1f2937;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: #020617;
+        }
+
+        input, select, textarea {
+            background: #020617;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            padding: 0.4rem 0.6rem;
+            color: #e5e7eb;
+            font-size: 0.9rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        button {
+            border-radius: 999px;
+            border: none;
+            padding: 0.4rem 0.9rem;
+            background: #2563eb;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #4b5563;
+        }
+
+        .btn-secondary:hover {
+            background: #374151;
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .username-badge {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .tickets-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            align-items: center;
+        }
+
+        .tickets-filters label {
+            font-size: 0.8rem;
+        }
+
+        .tickets-filters input,
+        .tickets-filters select {
+            width: auto;
+        }
+
+        .ticket-card {
+            border: 1px solid #1f2937;
+            border-radius: 10px;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            background: #020617;
+        }
+
+        .ticket-meta {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-bottom: 0.25rem;
+        }
+
+        .ticket-reply {
+            margin-top: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .top-bar-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            main {
+                margin: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        {{ t.app_title }}
+    </div>
+
+    <nav>
+        {% if username %}
+            <a href="{{ url_for('home') }}">{{ t.menu_home }}</a>
+            <a href="{{ url_for('tickets') }}">{{ t.menu_tickets }}</a>
+            <a href="{{ url_for('account') }}">{{ t.menu_account }}</a>
+        {% endif %}
+        <a href="{{ url_for('contact') }}">{{ t.menu_contact }}</a>
+        {% if username == "matkaster" %}
+            <a href="{{ url_for('admin_tickets') }}">{{ t.menu_admin_tickets }}</a>
+        {% endif %}
+    </nav>
+
+    <div class="top-bar-right">
+        <div class="lang-switcher">
+            {% for l in languages %}
+                {% if l.code == current_lang.code %}
+                    <span class="lang-active">{{ l.flag }} {{ l.native }}</span>
+                {% else %}
+                    <a href="{{ url_for('set_lang', code=l.code) }}">{{ l.flag }} {{ l.native }}</a>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="username-badge">
+            {% if username %}
+                {{ t.greeting.format(username=username) }} |
+                <a href="{{ url_for('logout') }}" style="color:#f97316;">{{ t.logout }}</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">{{ t.login_title }}</a> /
+                <a href="{{ url_for('register') }}">{{ t.register_title }}</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    SHOPLIST-MATIN-9LANG-FLASK
+</footer>
+
+</body>
+</html>

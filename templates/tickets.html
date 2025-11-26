@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ t["tickets_title"] }}</title>
+    <style>
+        body {
+            background-color: #141a29;
+            color: white;
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body.rtl { direction: rtl; }
+        body.ltr { direction: ltr; }
+
+        .container {
+            max-width: 900px;
+            background-color: #1e2538;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 14px;
+        }
+
+        .top-row {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .top-middle {
+            text-align: center;
+        }
+
+        details.lang-dropdown,
+        details.menu-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        details summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background-color: #252d42;
+            border: 1px solid #3b4563;
+            font-size: 12px;
+            display: inline-block;
+        }
+
+        details[open] summary {
+            background-color: #333c5a;
+        }
+
+        .lang-options, .menu-options {
+            position: absolute;
+            top: 110%;
+            right: 0;
+            min-width: 200px;
+            background-color: #252d42;
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+            z-index: 10;
+        }
+
+        .lang-options a,
+        .menu-options a {
+            display: block;
+            padding: 6px 8px;
+            border-radius: 6px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 12px;
+        }
+
+        .lang-options a:hover,
+        .menu-options a:hover {
+            background-color: #333c5a;
+        }
+
+        a {
+            color: #7fb2ff;
+            text-decoration: none;
+        }
+
+        .box {
+            background-color: #252d42;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 80px;
+            margin-top: 4px;
+            border-radius: 8px;
+            background-color: #151a27;
+            border: none;
+            color: #fff;
+            padding: 8px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border-radius: 8px;
+            background-color: #151a27;
+            border: none;
+            color: #fff;
+        }
+
+        button {
+            padding: 9px 14px;
+            margin-top: 10px;
+            background-color: #3f7cff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #2c6cff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        th, td {
+            border-bottom: 1px solid #3b4563;
+            padding: 7px;
+            text-align: left;
+        }
+
+        .ticket-reply {
+            margin-top: 5px;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .filter-form input[type="text"] {
+            width: 180px;
+        }
+
+        .filter-form select {
+            padding: 6px;
+            border-radius: 8px;
+            background-color: #151a27;
+            border: none;
+            color: #fff;
+        }
+    </style>
+</head>
+<body class="{% if t['dir'] == 'rtl' %}rtl{% else %}ltr{% endif %}">
+
+<div class="container">
+
+    <div class="top-row">
+        <div>
+            <details class="lang-dropdown">
+                <summary>
+                    {{ current_lang.flag }} {{ current_lang.native }} ({{ current_lang.english }})
+                </summary>
+                <div class="lang-options">
+                    {% for lg in languages %}
+                        <a href="{{ url_for('set_lang', code=lg.code) }}">
+                            {{ lg.flag }} {{ lg.native }} ({{ lg.english }})
+                        </a>
+                    {% endfor %}
+                </div>
+            </details>
+        </div>
+
+        <div class="top-middle">
+            {{ t["greeting"].format(username=username) }}
+        </div>
+
+        <div>
+            <details class="menu-dropdown">
+                <summary>☰</summary>
+                <div class="menu-options">
+                    <a href="{{ url_for('home') }}">{{ t["menu_home"] }}</a>
+                    <a href="{{ url_for('tickets') }}">{{ t["menu_tickets"] }}</a>
+                    <a href="{{ url_for('account') }}">{{ t["menu_account"] }}</a>
+                    <a href="{{ url_for('contact') }}">{{ t["menu_contact"] }}</a>
+                    {% if username == "matkaster" %}
+                        <a href="{{ url_for('admin_tickets') }}">{{ t["menu_admin_tickets"] }}</a>
+                    {% endif %}
+                    <a href="{{ url_for('logout') }}">{{ t["logout"] }}</a>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>{{ t["tickets_title"] }}</h2>
+        <p>{{ t["tickets_intro"] }}</p>
+        <form method="post">
+            <label>{{ t["ticket_subject_label"] }}</label>
+            <input type="text" name="subject">
+
+            <label>{{ t["ticket_body_label"] }}</label>
+            <textarea name="body"></textarea>
+
+            <button type="submit">{{ t["ticket_submit_button"] }}</button>
+        </form>
+    </div>
+
+    <div class="box">
+        <h3>{{ t["tickets_list_title"] }}</h3>
+
+        <form method="get" class="filter-form">
+            <label>
+                {{ t["tickets_filter_label"] }}
+                <input type="text" name="q" value="{{ search_query }}">
+            </label>
+
+            <label>
+                {{ t["ticket_sort_label"] }}
+                <select name="sort">
+                    <option value="newest" {% if current_sort == "newest" %}selected{% endif %}>
+                        {{ t["tickets_sort_newest"] }}
+                    </option>
+                    <option value="oldest" {% if current_sort == "oldest" %}selected{% endif %}>
+                        {{ t["tickets_sort_oldest"] }}
+                    </option>
+                </select>
+            </label>
+
+            <button type="submit">OK</button>
+        </form>
+
+        {% if tickets %}
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>{{ t["ticket_subject_label"] }}</th>
+                <th>{{ t["ticket_body_label"] }}</th>
+                <th>{{ t["ticket_date_label"] }}</th>
+                <th>{{ t["ticket_from"] }}</th>
+            </tr>
+            {% for tk in tickets %}
+            <tr>
+                <td>{{ tk["id"] }}</td>
+                <td>{{ tk["subject"] }}</td>
+                <td>
+                    {{ tk["body"] }}
+                    <div class="ticket-reply">
+                        {% if tk["reply"] %}
+                            <strong>{{ t["ticket_status_answered"] }}:</strong> {{ tk["reply"] }}
+                        {% else %}
+                            <em>{{ t["ticket_status_open"] }}</em>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>{{ tk.get("created_at", "") }}</td>
+                <td>{{ tk["user"] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p>{{ t["no_tickets"] }}</p>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>
